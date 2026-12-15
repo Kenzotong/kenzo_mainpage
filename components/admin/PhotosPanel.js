@@ -5,18 +5,8 @@ import { photoUrl } from '../../lib/imageVariants';
 import { uploadPhoto, removePhotoFiles } from '../../lib/upload';
 import { useNotice } from './helpers';
 
-export const CATEGORIES = [
-  ['exposition', '展会 Exposition'],
-  ['athletics', '体育 Athletics'],
-];
-const CATEGORY_NAME = Object.fromEntries(CATEGORIES);
-
-const FILTERS = [
-  ['all', '全部'],
-  ['home', '首页'],
-  ['exposition', '展会'],
-  ['athletics', '体育'],
-];
+// categories (rows of the categories table) → [[slug, label], …]
+const labelOf = (c) => (c.name_zh ? `${c.name_zh} ${c.name_en}` : c.name_en);
 
 const visibleIn = (filter) => (p) =>
   filter === 'all' || (filter === 'home' ? p.on_home : p.category === filter);
@@ -46,7 +36,9 @@ async function saveOrder(rows) {
   }
 }
 
-export default function PhotosPanel() {
+export default function PhotosPanel({ categories, onChange }) {
+  const CATEGORIES = categories.map((c) => [c.slug, labelOf(c)]);
+  const FILTERS = [['all', '全部'], ['home', '首页'], ...categories.map((c) => [c.slug, c.name_zh || c.name_en])];
   const [photos, setPhotos] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [filter, setFilter] = useState('all');
@@ -57,10 +49,11 @@ export default function PhotosPanel() {
     try {
       setPhotos(await listPhotos());
       setLoadError(null);
+      onChange?.();
     } catch (e) {
       setLoadError(e);
     }
-  }, []);
+  }, [onChange]);
   useEffect(() => { reload(); }, [reload]);
 
   const run = async (fn, okText) => {
@@ -95,7 +88,7 @@ export default function PhotosPanel() {
   return (
     <div>
       {notice.view}
-      <UploadCard photos={photos} busy={busy} setBusy={setBusy} onDone={reload} />
+      <UploadCard photos={photos} categories={CATEGORIES} busy={busy} setBusy={setBusy} onDone={reload} />
 
       <section className="admin-card">
         <div className="row spread">
@@ -109,7 +102,7 @@ export default function PhotosPanel() {
           </div>
         </div>
         <p className="hint">
-          网站上的顺序就是这里的顺序（从上到下 = 从前到后）。首页显示勾了「首页」的照片，展会、体育页面显示各自分类的照片。
+          网站上的顺序就是这里的顺序（从上到下 = 从前到后）。首页显示勾了「首页」的照片，每个分类页面显示各自分类的照片。分类在「分类」页里管理。
         </p>
         {shown.length === 0 && <p className="hint">（这里还没有照片）</p>}
         {shown.map((p, i) => (
@@ -121,6 +114,7 @@ export default function PhotosPanel() {
             busy={busy}
             onMove={move}
             run={run}
+            categories={CATEGORIES}
           />
         ))}
       </section>
@@ -128,8 +122,9 @@ export default function PhotosPanel() {
   );
 }
 
-function UploadCard({ photos, busy, setBusy, onDone }) {
-  const [category, setCategory] = useState('exposition');
+function UploadCard({ photos, categories: CATEGORIES, busy, setBusy, onDone }) {
+  const [picked, setCategory] = useState(null);
+  const category = CATEGORIES.some(([key]) => key === picked) ? picked : CATEGORIES[0]?.[0];
   const [onHome, setOnHome] = useState(true);
   const [uploads, setUploads] = useState([]); // [{ name, step, done, error }]
 
@@ -187,7 +182,7 @@ function UploadCard({ photos, busy, setBusy, onDone }) {
       <p className="hint">
         可以一次选多张。原图原样保存，同时自动生成缩略图（800px）和大图（2400px）给网站用。新照片排在最前面。
       </p>
-      <input type="file" accept="image/*" multiple disabled={busy} onChange={onFiles} />
+      <input type="file" accept="image/*" multiple disabled={busy || !category} onChange={onFiles} />
       {uploads.length > 0 && (
         <ul className="upload-list">
           {uploads.map((u, i) => (
@@ -201,7 +196,8 @@ function UploadCard({ photos, busy, setBusy, onDone }) {
   );
 }
 
-function PhotoRow({ photo, index, length, busy, onMove, run }) {
+function PhotoRow({ photo, index, length, busy, onMove, run, categories: CATEGORIES }) {
+  const CATEGORY_NAME = Object.fromEntries(CATEGORIES);
   const [title, setTitle] = useState(photo.title || '');
   const [thumbFailed, setThumbFailed] = useState(false);
   const dirty = title !== (photo.title || '');
@@ -247,6 +243,7 @@ function PhotoRow({ photo, index, length, busy, onMove, run }) {
               onChange={(e) => update({ category: e.target.value }, `已移到「${CATEGORY_NAME[e.target.value]}」`)}
             >
               {CATEGORIES.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              {!CATEGORY_NAME[photo.category] && <option value={photo.category}>{photo.category}</option>}
             </select>
           </label>
           <label className="inline">

@@ -6,8 +6,9 @@ module.exports = {
   ],
   theme: {
     extend: {
+      // English in Roboto; Chinese falls through to the system's Chinese font.
       fontFamily: {
-        jost: ['Jost', 'sans-serif'],
+        sans: ['Roboto', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', '"Noto Sans SC"', 'sans-serif'],
       },
       keyframes: {
         fadeIn: {

@@ -10,6 +10,7 @@
 --   4. Puts YOUR account on the admin list (change the email at the bottom).
 --
 -- Safe to run again: it recreates the same rules each time.
+-- Then run categories.sql, which adds the category list.
 -- =====================================================================
 
 -- 1. Admin list ---------------------------------------------------------
@@ -35,7 +36,7 @@ grant execute on function public.is_admin() to anon, authenticated;
 -- Resized copies sit next to it under _sized/ (see lib/imageVariants.js).
 create table if not exists public.photos (
   id            bigint generated always as identity primary key,
-  category      text    not null check (category in ('exposition', 'athletics')),
+  category      text    not null,                -- a slug from categories (categories.sql)
   on_home       boolean not null default true,  -- also shown on the home page
   display_order integer not null default 0,     -- smaller = earlier
   image_path    text    not null unique,

@@ -14,7 +14,13 @@ There is no server of our own. Nothing secret is in this repository: the Supabas
 
 ### Managing photos (`/admin`)
 
-Sign in at www.tongkezhou.com/admin with an account listed in `admin_users`. There you can upload photos (several at once), choose the category (Exposition or Athletics) and whether each also shows on the home page, change the order, add a caption and delete photos. Changes are live immediately; no redeploy needed.
+Sign in at www.tongkezhou.com/admin with an account listed in `admin_users`. There you can upload photos (several at once), choose the category and whether each also shows on the home page, change the order, add a caption and delete photos. Changes are live immediately; no redeploy needed.
+
+The **分类** tab manages the categories listed under Work in the left navigation (add, rename, reorder, delete an empty one). Each category is a page at `/<slug>`. Pages are generated at build time for the categories that exist then; a category added later works at once through `pages/404.js` (GitHub Pages serves `404.html` for unknown addresses), and becomes a normal page with the next deploy.
+
+The **关于页** tab edits everything on the About page in English and Chinese: bio, contact line, experience, skills, the portrait and the résumé PDF. It needs `supabase/about.sql` (table `site_pages`, bucket `files`). Until that row is saved, the page shows the defaults in `lib/about.js`.
+
+The photo grid's column count by window width is `COLUMN_BREAKPOINTS` in `components/PhotoGallery.js`.
 
 On upload the browser stores the original untouched and makes two WebP copies, which the pages actually show:
 
@@ -51,7 +57,7 @@ npm run build    # static site in ./out
 
 1. Create a project.
 2. SQL Editor: run `supabase/schema.sql`, then run the quote data file (kept outside this repository; never commit it).
-   Then run `supabase/photos.sql`, after putting the admin's email in its last section (the account must exist first, see the next step).
+   Then run `supabase/photos.sql`, after putting the admin's email in its last section (the account must exist first, see the next step), then `supabase/categories.sql` and `supabase/about.sql`.
 3. Authentication → Users → **Add user** → create user, with an email and password, and tick auto-confirm.
 4. Give that user access to `/quote` (SQL Editor):
 
@@ -96,16 +102,18 @@ The site used to run on Vercel from the private repository `Kenzotong/kenzo-webs
 ## Folder structure
 
 ```
-pages/              Next.js pages (index, about, contact, exposition, athletics, admin)
-components/         Navbar, Footer, PhotoGallery, AboutPage, ContactPage
+pages/              Next.js pages (index, [category], 404, about, contact → about, admin)
+components/         Navbar (left column), PhotoGallery (masonry), CategoryGallery, AboutPage (about + contact)
 components/admin/   The photo manager used by /admin
 lib/supabase.js     The Supabase client
 lib/photos.js       Reads the photo list for the public pages
 lib/upload.js       Browser upload + resizing for /admin
 lib/imageVariants.js  Names and sizes of the resized copies (shared with the script)
-data/mockData.js    Work categories (EN / ZH)
+lib/categories.js   Reads the category list for the navigation
+lib/about.js        About page content (defaults, read/save)
+lib/language.js     English / Chinese switch
 public/quote/       The /quote dashboard (plain HTML; data comes from Supabase)
-supabase/           Database tables and access rules (schema.sql: /quote, photos.sql: photos + admin)
+supabase/           Database tables and access rules (schema.sql: /quote, photos.sql: photos + admin, categories.sql: categories, about.sql: About page + files bucket)
 scripts/            Build helper and the photo resize job
 ```
 

@@ -1,59 +1,43 @@
-
 import '../styles/globals.css';
 import '../styles/admin.css';
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import { LanguageProvider, useLanguage } from '../lib/language';
 
-function MyApp({ Component, pageProps }) {
-  const router = useRouter();
-  const [category, setCategory] = useState('Exposition'); // Default category for work pages
-
-  // Determine currentPage for Navbar highlighting based on router.pathname
-  const [currentPage, setCurrentPage] = useState('Home');
-  useEffect(() => {
-    switch (router.pathname) {
-      case '/':
-        setCurrentPage('Home');
-        break;
-      case '/about':
-        setCurrentPage('About');
-        break;
-      case '/contact':
-        setCurrentPage('Contact');
-        break;
-      case '/exposition':
-      case '/athletics':
-        setCurrentPage('Work'); // Set 'Work' as current for any work-related page
-        // The specific category is implicitly handled by the page being rendered
-        break;
-      default:
-        setCurrentPage('Home'); // Fallback for unmatched routes
-        break;
-    }
-  }, [router.pathname]);
-
-  // /admin has its own layout, without the site's navigation and footer.
-  if (router.pathname === '/admin') return <Component {...pageProps} />;
-
+function Layout({ children }) {
+  const { t } = useLanguage();
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 font-sans transition-colors flex flex-col">
-      <Navbar 
-        currentPage={currentPage} 
-        setCategory={setCategory} 
-      />
-      <main className="flex-grow">
-        <Component 
-          {...pageProps} 
-          category={category} 
-          setCategory={setCategory} // Pass setCategory to allow Navbar to update it
-        />
+    <div className="min-h-screen bg-white text-black font-sans md:flex">
+      <Head>
+        <title>{t('Kenzo Tong · Photography', '童可舟 · 摄影')}</title>
+      </Head>
+      <Navbar />
+      <main className="flex-1 min-w-0 flex flex-col px-6 md:pl-0 md:pr-12 lg:pr-16 md:pt-12">
+        <div className="flex-1">{children}</div>
+        <footer className="py-10 text-[13px] text-neutral-500">
+          &copy; {new Date().getFullYear()} Kenzo Tong. {t('All rights reserved.', '版权所有。')}
+        </footer>
       </main>
-      <Footer />
     </div>
   );
 }
 
-export default MyApp;
+// Every public page: navigation on the left, the page on the right.
+function MyApp({ Component, pageProps }) {
+  const router = useRouter();
 
+  // /admin has its own layout, without the site's navigation.
+  if (router.pathname === '/admin') return <Component {...pageProps} />;
+
+  return (
+    <LanguageProvider>
+      <Layout>
+        <Component {...pageProps} />
+      </Layout>
+    </LanguageProvider>
+  );
+}
+
+export default MyApp;
