@@ -5,6 +5,7 @@ import Head from 'next/head';
 import { supabase } from '../lib/supabase';
 import PhotosPanel from '../components/admin/PhotosPanel';
 import CategoriesPanel from '../components/admin/CategoriesPanel';
+import AboutPanel from '../components/admin/AboutPanel';
 import { DEFAULT_CATEGORIES, getCategories } from '../lib/categories';
 
 // The category list and how many photos each has. If the categories table
@@ -108,6 +109,7 @@ export default function AdminPage() {
               <strong>网站管理</strong>
               <button className={tab === 'photos' ? 'tab active' : 'tab'} onClick={() => setTab('photos')}>照片</button>
               <button className={tab === 'categories' ? 'tab active' : 'tab'} onClick={() => setTab('categories')}>分类</button>
+              <button className={tab === 'about' ? 'tab active' : 'tab'} onClick={() => setTab('about')}>关于页</button>
             </span>
             <span className="admin-user">
               <span className="hint">{session.user.email}</span>
@@ -130,6 +132,7 @@ export default function AdminPage() {
             {cats.categories && tab === 'photos' && (
               <PhotosPanel categories={cats.categories} onChange={cats.reload} />
             )}
+            {tab === 'about' && <AboutPanel />}
             {cats.categories && tab === 'categories' && (
               <CategoriesPanel categories={cats.categories} photoCounts={cats.counts} onChange={cats.reload} />
             )}
