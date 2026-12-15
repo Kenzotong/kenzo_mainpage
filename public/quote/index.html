@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>德国报价看板</title>
+<meta name="referrer" content="no-referrer">
+<style>
+  :root {
+    --bg: #f5f4ef; --panel: #ffffff; --fg: #1f1e1d; --muted: #73726c; --line: #e3e1d9;
+    --c0: #2f6fb3; --c1: #c2662d; --c2: #3a8f5c; --grid: #ecebe5; --hover: #f8f7f3;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1c1b1a; --panel: #262624; --fg: #ecebe6; --muted: #a3a29c; --line: #3a3937; --grid: #33322f; --hover: #2e2d2b; --c0: #6ea5e0; --c1: #e08a55; --c2: #63b986; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); }
+  .qb { max-width: 1400px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; font-variant-numeric: tabular-nums; }
+  .head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; justify-content: space-between; }
+  .head h1 { margin: 0; font-size: 28px; font-weight: 600; }
+  .head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; max-width: 70ch; }
+  .head a { color: var(--muted); font-size: 13px; }
+  .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; }
+  .tile .lab { font-size: 12px; color: var(--muted); }
+  .tile .val { font-size: 28px; line-height: 1.15; }
+  .tile .sub { font-size: 12px; color: var(--muted); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+  .card h2 { margin: 0; font-size: 17px; font-weight: 600; }
+  .note { margin: 0; font-size: 12px; color: var(--muted); }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip { font: inherit; font-size: 13px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .search { font: inherit; font-size: 13px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); flex: 1 1 12rem; max-width: 22rem; min-width: 0; }
+  .shown { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .scroll { max-height: 72vh; overflow: auto; border-top: 1px solid var(--line); }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 62rem; font-size: 13px; }
+  th { position: sticky; top: 0; z-index: 1; background: var(--panel); text-align: left; font-weight: 500; color: var(--muted); padding: 8px; border-bottom: 1px solid var(--line); vertical-align: bottom; white-space: nowrap; }
+  th.num, td.num { text-align: right; }
+  th .grp { display: block; font-size: 11px; font-weight: 400; opacity: .8; }
+  th.g-dist { box-shadow: inset 0 3px 0 0 var(--c0); }
+  th.g-retail { box-shadow: inset 0 3px 0 0 var(--c1); }
+  th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:hover td { background: var(--hover); }
+  .sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .name { max-width: 22rem; line-height: 1.3; }
+  .bar { display: inline-grid; grid-template-columns: 3.4rem 3.2rem; gap: 6px; align-items: center; justify-content: end; }
+  .bar i { display: block; height: 6px; border-radius: 3px; background: var(--grid); position: relative; overflow: hidden; }
+  .bar i u { position: absolute; inset: 0 auto 0 0; border-radius: 3px; }
+  .chart { position: relative; min-height: 360px; }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.12); padding: 6px 10px; font-size: 12px; white-space: nowrap; z-index: 2; }
+  .tip .t { color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .defs { display: grid; gap: 4px; margin: 0; padding-left: 1.1rem; font-size: 12px; color: var(--muted); max-width: 80ch; }
+  svg text { fill: var(--muted); font-size: 12px; }
+  [hidden] { display: none !important; }
+  .gate { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+  .gate form, .gate .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px 28px 24px; width: min(100%, 340px); display: grid; gap: 12px; }
+  .gate h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
+  .gate p { margin: 0; font-size: 13px; color: var(--muted); }
+  .gate input { font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
+  .gate button, .linkbtn { font: inherit; cursor: pointer; }
+  .gate button { font-size: 15px; padding: 10px; border: 0; border-radius: 8px; background: var(--fg); color: var(--bg); }
+  .gate button:disabled { opacity: .6; cursor: default; }
+  .gate .err { color: #b4332a; }
+  .linkbtn { border: 0; padding: 0; background: none; color: var(--muted); font-size: 13px; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <p id="gate-msg">正在加载…</p>
+  <form id="login" hidden>
+    <h1>德国报价看板</h1>
+    <p>内部资料，请用你的账号登录</p>
+    <p class="err" id="login-err" hidden></p>
+    <input type="email" name="email" placeholder="邮箱" required autocomplete="username">
+    <input type="password" name="password" placeholder="密码" required autocomplete="current-password">
+    <button type="submit">登录</button>
+  </form>
+  <div class="box" id="denied" hidden>
+    <h1>没有访问权限</h1>
+    <p id="denied-msg"></p>
+    <button type="button" class="logout">退出登录</button>
+  </div>
+</div>
+
+<div class="qb" id="board" hidden>
+  <header class="head">
+    <div>
+      <h1>德国报价看板</h1>
+      <p>Ulanzi、JOBY、FALCAM 在德国的建议零售价、分销商报价和三级利润率（分销商、德国公司、集团），一行一个 SKU。数据来自<span id="src"></span>，取数时间 <span id="asof"></span>。内部资料，请勿外传。</p>
+    </div>
+    <button type="button" class="linkbtn logout">退出登录</button>
+  </header>
+
+  <section class="tiles" aria-label="汇总">
+    <div class="tile"><div class="lab">SKU 数量</div><div class="val" id="t-count">—</div><div class="sub">其中 <span id="t-priced">—</span> 个已有分销商报价</div></div>
+    <div class="tile"><div class="lab">分销商利润率 · 中位数</div><div class="val" id="t-dist">—</div><div class="sub">1 − 分销商含税价 ÷ 建议零售价</div></div>
+    <div class="tile"><div class="lab">德国公司利润率 · 中位数（分销商体系）</div><div class="val" id="t-de">—</div><div class="sub">按海运到德成本计算</div></div>
+    <div class="tile"><div class="lab">集团利润率 · 中位数（分销商体系）</div><div class="val" id="t-grp">—</div><div class="sub">集团利润 ÷ 分销商不含税价</div></div>
+    <div class="tile"><div class="lab">缺建议零售价</div><div class="val" id="t-missing">—</div><div class="sub">这些 SKU 算不出分销商利润率</div></div>
+  </section>
+
+  <section class="card">
+    <h2>报价明细</h2>
+    <p class="note">点击表头排序。零售商体系只显示主表里已经填了零售商报价的 SKU。</p>
+    <div class="tools">
+      <button class="chip" data-brand="" aria-pressed="true">全部品牌</button>
+      <button class="chip" data-brand="Ulanzi" aria-pressed="false">Ulanzi</button>
+      <button class="chip" data-brand="JOBY" aria-pressed="false">JOBY</button>
+      <button class="chip" data-brand="FALCAM" aria-pressed="false">FALCAM</button>
+      <input class="search" id="search" type="search" placeholder="搜索 SKU、型号或名称" aria-label="搜索 SKU、型号或名称">
+      <span class="shown">显示 <b id="shown">—</b> 个 SKU</span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th><button data-key="brand">品牌</button></th>
+          <th><button data-key="sku">SKU</button></th>
+          <th><button data-key="model">型号</button></th>
+          <th><button data-key="name">英文名称</button></th>
+          <th class="num"><button data-key="rrp">建议零售价<span class="grp">含税 EUR</span></button></th>
+          <th class="num"><button data-key="exw_eur">EXW 价<span class="grp">EUR</span></button></th>
+          <th class="num g-dist"><button data-key="dist_price_gross"><span class="grp">分销商体系</span>分销商报价（含税）</button></th>
+          <th class="num g-dist"><button data-key="dist_margin"><span class="grp">分销商体系</span>分销商利润率</button></th>
+          <th class="num g-dist"><button data-key="de_margin_dist"><span class="grp">分销商体系</span>德国公司利润率</button></th>
+          <th class="num g-dist"><button data-key="group_margin_dist"><span class="grp">分销商体系</span>集团利润率</button></th>
+          <th class="num g-retail"><button data-key="retail_price_gross"><span class="grp">零售商体系</span>零售商报价（含税）</button></th>
+          <th class="num g-retail"><button data-key="retail_margin"><span class="grp">零售商体系</span>零售商利润率</button></th>
+          <th class="num g-retail"><button data-key="de_margin_retail"><span class="grp">零售商体系</span>德国公司利润率</button></th>
+          <th class="num g-retail"><button data-key="group_margin_retail"><span class="grp">零售商体系</span>集团利润率</button></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>分销商利润 vs 德国公司利润</h2>
+    <p class="note">每个点是一个 SKU。越往右分销商赚得越多，越往上德国公司赚得越多；右下角的产品给分销商的空间大、德国公司自己留得少。没有建议零售价的 SKU 不在图里。品牌筛选对这张图同样生效。</p>
+    <ul class="legend">
+      <li><span style="background:var(--c0)"></span>Ulanzi</li>
+      <li><span style="background:var(--c1)"></span>JOBY</li>
+      <li><span style="background:var(--c2)"></span>FALCAM</li>
+    </ul>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section class="card">
+    <h2>口径说明</h2>
+    <ul class="defs">
+      <li>分销商报价（含税）：取自主表 Z 列，是手填的数值。不含税价 = 含税价 ÷ 1.19。</li>
+      <li>EXW 价（EUR）：取自主表 W 列。原有数值来自「德国子公司报价及库存」的 EXW Price EUR；2026-11-06 补充的空格按型号查 Ulanzi / JOBY Price List 和「德国子公司报价及库存」的美元 EXW 价，按 0.89 换算成欧元。</li>
+      <li>分销商利润率 = 1 − 分销商含税价 ÷ 建议零售价。</li>
+      <li>德国公司利润率 =（不含税卖价 − 到德成本）÷ 不含税卖价，到德成本 = 合计成本-海运 RMB ÷ 7.5。和财务表一样，所有利润率都是利润 ÷ 收入（毛利率）。</li>
+      <li>集团利润率 = 1 − 集团成本 ÷（不含税卖价 × 7.74），沿用财务表的口径（集团利润 ÷ 收入，汇率 7.74）。集团成本 = 工厂成本 + 海运头程 + 进口关税 + 尾程，不含给德国公司的 12% 加价。</li>
+      <li>这是一份快照，不会随飞书自动更新。</li>
+    </ul>
+  </section>
+</div>
+
+<script src="/quote/config.js"></script>
+<script src="/quote/supabase.js"></script>
+<script>
+function dashboard(ROWS, META) {
+  var COLORS = { Ulanzi: 'var(--c0)', JOBY: 'var(--c1)', FALCAM: 'var(--c2)' };
+  var BAR = ['var(--c0)', 'var(--c1)', 'var(--c2)'];
+  var state = { brand: '', q: '', key: 'order', dir: 1 };
+  var $ = function (id) { return document.getElementById(id); };
+  var eur = function (v) { return v == null ? '' : '€' + v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var pct = function (v) { return v == null ? '' : (v * 100).toFixed(1) + '%'; };
+  var med = function (xs) {
+    var s = xs.filter(function (v) { return v != null; }).sort(function (a, b) { return a - b; });
+    if (!s.length) return null;
+    var m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
+  var col = function (k) { return ROWS.map(function (r) { return r[k]; }); };
+
+  $('src').textContent = META.source || '';
+  $('asof').textContent = META.asOf || '';
+  $('t-count').textContent = ROWS.length;
+  $('t-priced').textContent = ROWS.filter(function (r) { return r.dist_price_gross != null; }).length;
+  $('t-dist').textContent = pct(med(col('dist_margin')));
+  $('t-de').textContent = pct(med(col('de_margin_dist')));
+  $('t-grp').textContent = pct(med(col('group_margin_dist')));
+  $('t-missing').textContent = ROWS.filter(function (r) { return r.rrp == null; }).length;
+
+  function visible() {
+    var q = state.q.trim().toLowerCase();
+    var rows = ROWS.filter(function (r) {
+      return (!state.brand || r.brand === state.brand) &&
+        (!q || [r.sku, r.model, r.name].join(' ').toLowerCase().indexOf(q) >= 0);
+    });
+    var k = state.key, d = state.dir;
+    return rows.slice().sort(function (a, b) {
+      var x = a[k], y = b[k];
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * d;
+    });
+  }
+
+  function td(tr, cls, text) {
+    var c = document.createElement('td');
+    if (cls) c.className = cls;
+    if (text != null) c.textContent = text;
+    tr.appendChild(c);
+    return c;
+  }
+  function bar(tr, v, color) {
+    var c = td(tr, 'num');
+    if (v == null) return;
+    var w = document.createElement('span'); w.className = 'bar';
+    var t = document.createElement('i'); var u = document.createElement('u');
+    u.style.width = Math.max(0, Math.min(1, v)) * 100 + '%'; u.style.background = color; t.appendChild(u);
+    var s = document.createElement('span'); s.textContent = pct(v);
+    w.appendChild(t); w.appendChild(s); c.appendChild(w);
+  }
+
+  function drawTable() {
+    var rows = visible();
+    var tb = $('rows');
+    tb.textContent = '';
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      td(tr, '', r.brand); td(tr, 'sku', r.sku); td(tr, '', r.model); td(tr, 'name', r.name);
+      td(tr, 'num', eur(r.rrp)); td(tr, 'num', eur(r.exw_eur)); td(tr, 'num', eur(r.dist_price_gross));
+      bar(tr, r.dist_margin, BAR[0]); bar(tr, r.de_margin_dist, BAR[1]); bar(tr, r.group_margin_dist, BAR[2]);
+      td(tr, 'num', eur(r.retail_price_gross));
+      bar(tr, r.retail_margin, BAR[0]); bar(tr, r.de_margin_retail, BAR[1]); bar(tr, r.group_margin_retail, BAR[2]);
+      tb.appendChild(tr);
+    });
+    $('shown').textContent = rows.length;
+  }
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function ticks(lo, hi, n) {
+    var step = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(step))), e = step / p;
+    step = (e >= 5 ? 10 : e >= 2 ? 5 : e >= 1 ? 2 : 1) * p;
+    var out = [];
+    for (var v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+
+  function drawChart() {
+    var box = $('chart');
+    box.textContent = '';
+    var pts = ROWS.filter(function (r) { return r.dist_margin != null && r.de_margin_dist != null; });
+    if (!pts.length) return;
+    var W = Math.max(280, box.clientWidth), H = 360, ml = 48, mr = 12, mt = 16, mb = 34;
+    var xs = pts.map(function (p) { return p.dist_margin; }), ys = pts.map(function (p) { return p.de_margin_dist; });
+    var xMin = Math.max(0, Math.floor(Math.min.apply(null, xs) * 10) / 10), xMax = Math.min(1, Math.ceil(Math.max.apply(null, xs) * 10) / 10);
+    var yMax = Math.ceil(Math.max.apply(null, ys) * 10) / 10;
+    var x = function (v) { return ml + (v - xMin) / (xMax - xMin) * (W - ml - mr); };
+    var y = function (v) { return H - mb - v / yMax * (H - mb - mt); };
+    var svg = el('svg', { width: '100%', viewBox: '0 0 ' + W + ' ' + H, style: 'display:block;overflow:visible' }, box);
+    ticks(0, yMax, 5).forEach(function (t) {
+      el('line', { x1: ml, x2: W - mr, y1: y(t), y2: y(t), stroke: 'var(--grid)' }, svg);
+      el('text', { x: ml - 6, y: y(t) + 4, 'text-anchor': 'end' }, svg).textContent = Math.round(t * 100) + '%';
+    });
+    el('line', { x1: ml, x2: W - mr, y1: H - mb, y2: H - mb, stroke: 'var(--muted)' }, svg);
+    ticks(xMin, xMax, Math.max(2, Math.floor((W - ml) / 80))).forEach(function (t) {
+      el('line', { x1: x(t), x2: x(t), y1: H - mb, y2: H - mb + 4, stroke: 'var(--muted)' }, svg);
+      el('text', { x: x(t), y: H - mb + 17, 'text-anchor': 'middle' }, svg).textContent = Math.round(t * 100) + '%';
+    });
+    el('text', { x: W - mr, y: H - 2, 'text-anchor': 'end' }, svg).textContent = '分销商利润率 →';
+    el('text', { x: ml + 4, y: 10 }, svg).textContent = '↑ 德国公司利润率';
+
+    var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; box.appendChild(tip);
+    var on = function (p) { return !state.brand || p.brand === state.brand; };
+    pts.slice().sort(function (a, b) { return on(a) - on(b); }).forEach(function (p) {
+      var c = el('circle', {
+        cx: x(p.dist_margin), cy: y(p.de_margin_dist), r: 5,
+        fill: on(p) ? COLORS[p.brand] : 'var(--muted)', 'fill-opacity': on(p) ? 0.85 : 0.25,
+        stroke: 'var(--panel)', 'stroke-width': 1
+      }, svg);
+      var show = function (ev) {
+        c.setAttribute('r', 7);
+        tip.textContent = '';
+        [[p.brand + ' · ' + (p.model || p.sku), 't'], ['SKU ' + p.sku], ['分销商利润率 ' + pct(p.dist_margin)],
+         ['德国公司利润率 ' + pct(p.de_margin_dist)], ['建议零售价 ' + eur(p.rrp) + ' · 分销商价 ' + eur(p.dist_price_gross)]]
+          .forEach(function (l) { var d = document.createElement('div'); if (l[1]) d.className = l[1]; d.textContent = l[0]; tip.appendChild(d); });
+        tip.hidden = false;
+        var r = box.getBoundingClientRect();
+        var mx = ev.clientX - r.left, my = ev.clientY - r.top;
+        tip.style.left = Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, mx + 12)) + 'px';
+        tip.style.top = Math.max(0, my - tip.offsetHeight - 10) + 'px';
+      };
+      c.addEventListener('pointerenter', show);
+      c.addEventListener('pointermove', show);
+      c.addEventListener('pointerleave', function () { c.setAttribute('r', 5); tip.hidden = true; });
+    });
+  }
+
+  document.querySelectorAll('.chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.brand = b.dataset.brand;
+      document.querySelectorAll('.chip').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      drawTable(); drawChart();
+    });
+  });
+  $('search').addEventListener('input', function (e) { state.q = e.target.value; drawTable(); });
+  document.querySelectorAll('th button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var k = btn.dataset.key;
+      if (state.key === k) state.dir = -state.dir;
+      else { state.key = k; state.dir = ['brand', 'sku', 'model', 'name'].indexOf(k) >= 0 ? 1 : -1; }
+      drawTable();
+    });
+  });
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(drawChart, 150); });
+  drawTable(); drawChart();
+}
+
+// Sign-in and data loading. The quote data lives in Supabase and is only
+// returned to signed-in users listed in quote_access (see supabase/schema.sql).
+(function () {
+  var NUMS = ['rrp', 'exw_eur', 'dist_price_gross', 'dist_margin', 'de_margin_dist', 'group_margin_dist',
+    'retail_price_gross', 'retail_margin', 'de_margin_retail', 'group_margin_retail'];
+  var $ = function (id) { return document.getElementById(id); };
+  var cfg = window.QUOTE_CONFIG || {};
+  var gateMsg = $('gate-msg');
+
+  function only(id) {
+    ['gate-msg', 'login', 'denied'].forEach(function (x) { $(x).hidden = x !== id; });
+    $('gate').hidden = id === 'board';
+    $('board').hidden = id !== 'board';
+  }
+  function fail(text) { gateMsg.textContent = text; only('gate-msg'); }
+
+  if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseKey) {
+    fail('报价看板还没有配置好。');
+    return;
+  }
+  var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+
+  async function load(session) {
+    gateMsg.textContent = '正在加载数据…'; only('gate-msg');
+    var res = await Promise.all([
+      sb.from('quote_meta').select('as_of, source').maybeSingle(),
+      sb.from('quote_rows').select('*').order('sort_order')
+    ]);
+    var err = res[0].error || res[1].error;
+    if (err) { console.error(err); fail('数据加载失败，请稍后刷新再试。'); return; }
+    var rows = res[1].data || [];
+    if (!rows.length) {
+      $('denied-msg').textContent = '账号 ' + session.user.email + ' 还没有被加入报价看板的访问名单。';
+      only('denied');
+      return;
+    }
+    rows = rows.map(function (r) {
+      var o = Object.assign({}, r, { order: r.sort_order });
+      NUMS.forEach(function (k) { if (o[k] != null) o[k] = Number(o[k]); });
+      return o;
+    });
+    var meta = res[0].data || {};
+    only('board');
+    dashboard(rows, { asOf: meta.as_of || '', source: meta.source || '' });
+  }
+
+  $('login').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var f = e.target, btn = f.querySelector('button');
+    btn.disabled = true; $('login-err').hidden = true;
+    var r = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+    btn.disabled = false;
+    if (r.error) {
+      $('login-err').textContent = r.error.message === 'Invalid login credentials' ? '邮箱或密码不对，请再试一次' : '登录失败：' + r.error.message;
+      $('login-err').hidden = false;
+      return;
+    }
+    f.password.value = '';
+    load(r.data.session);
+  });
+
+  document.querySelectorAll('.logout').forEach(function (b) {
+    b.addEventListener('click', async function () {
+      await sb.auth.signOut();
+      location.reload();
+    });
+  });
+
+  sb.auth.getSession().then(function (r) {
+    var session = r.data && r.data.session;
+    if (session) load(session); else only('login');
+  });
+})();
+</script>
+</body>
+</html>

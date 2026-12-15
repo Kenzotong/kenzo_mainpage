@@ -1,0 +1,35 @@
+name: Resize photos
+
+# Makes the small "thumb" and "large" copies of any photo that is missing
+# them (the /admin upload normally makes them itself). Originals are never
+# touched. Runs every night, or by hand: Actions → "Resize photos" → Run workflow.
+# Needs the repository secret SUPABASE_SERVICE_ROLE_KEY; without it the job
+# does nothing and stays green.
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Regenerate ALL copies (after replacing a file under the same name)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  resize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Resize photos
+        run: node scripts/resize-images.mjs ${{ inputs.force && '--force' || '' }}
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
