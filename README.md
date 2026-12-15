@@ -100,8 +100,8 @@ The site used to run on Vercel from the private repository `Kenzotong/kenzo-webs
 ## Folder structure
 
 ```
-pages/              Next.js pages (index, [category], 404, about, contact, admin)
-components/         Navbar (left column), PhotoGallery (masonry), CategoryGallery, AboutPage, ContactPage
+pages/              Next.js pages (index, [category], 404, about, contact → about, admin)
+components/         Navbar (left column), PhotoGallery (masonry), CategoryGallery, AboutPage (about + contact)
 components/admin/   The photo manager used by /admin
 lib/supabase.js     The Supabase client
 lib/photos.js       Reads the photo list for the public pages

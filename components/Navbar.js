@@ -48,7 +48,6 @@ const Navbar = () => {
         </ul>
         <ul className="mt-5">
           <NavItem href="/about" active={path === '/about'}>{t('About', '关于我')}</NavItem>
-          <NavItem href="/contact" active={path === '/contact'}>{t('Contact', '联系方式')}</NavItem>
         </ul>
       </nav>
 
