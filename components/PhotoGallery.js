@@ -1,6 +1,7 @@
 // components/PhotoGallery.js — masonry grid: photos keep their own shape and
 // fill the columns left to right, each going into the shortest column.
 import React, { useEffect, useState } from 'react';
+import { useLanguage } from '../lib/language';
 
 // How many columns, by browser window width (CSS pixels). The first row
 // whose maxWidth is larger than the window wins.
@@ -14,7 +15,7 @@ export const COLUMN_BREAKPOINTS = [
 ];
 
 // Space between photos, in pixels (same horizontally and vertically).
-const GAP = 12;
+const GAP = 24;
 
 function columnsFor(width) {
   return COLUMN_BREAKPOINTS.find((b) => width < b.maxWidth).columns;
@@ -67,15 +68,16 @@ function Photo({ photo, sizes }) {
 }
 
 const Message = ({ children }) => (
-  <p className="font-jost text-[15px] text-neutral-500 py-10">{children}</p>
+  <p className="text-[15px] text-neutral-500 py-10">{children}</p>
 );
 
 const PhotoGallery = ({ photos, status = 'ready' }) => {
   const count = useColumnCount();
+  const { t } = useLanguage();
 
-  if (status === 'loading') return <Message>Loading…</Message>;
-  if (status === 'error') return <Message>Photos could not be loaded. Please try again later.</Message>;
-  if (!photos || photos.length === 0) return <Message>No photos yet.</Message>;
+  if (status === 'loading') return <Message>{t('Loading…', '加载中…')}</Message>;
+  if (status === 'error') return <Message>{t('Photos could not be loaded. Please try again later.', '照片加载失败，请稍后再试。')}</Message>;
+  if (!photos || photos.length === 0) return <Message>{t('No photos yet.', '还没有照片。')}</Message>;
 
   const sizes = `${Math.ceil(100 / count)}vw`;
   return (
