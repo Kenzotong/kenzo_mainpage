@@ -6,9 +6,9 @@ module.exports = {
   ],
   theme: {
     extend: {
-      // English in Open Sans; Chinese falls through to the system's Chinese font.
+      // English in Roboto; Chinese falls through to the system's Chinese font.
       fontFamily: {
-        sans: ['"Open Sans"', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', '"Noto Sans SC"', 'sans-serif'],
+        sans: ['Roboto', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', '"Noto Sans SC"', 'sans-serif'],
       },
       keyframes: {
         fadeIn: {

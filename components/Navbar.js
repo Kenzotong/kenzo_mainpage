@@ -2,6 +2,7 @@
 // The photo categories come from Supabase (managed in /admin).
 import React from 'react';
 import Link from 'next/link';
+import { Globe } from 'lucide-react';
 import { useRouter } from 'next/router';
 import { useCategories } from '../lib/categories';
 import { useLanguage } from '../lib/language';
@@ -11,7 +12,7 @@ function NavItem({ href, active, children, indent }) {
     <li>
       <Link
         href={href}
-        className={`inline-block py-[6px] text-[16px] leading-snug transition-colors ${indent ? 'pl-[14px]' : ''} ${
+        className={`inline-block py-[3px] text-[16px] leading-tight transition-colors ${indent ? 'pl-[14px]' : ''} ${
           active ? 'text-black' : 'text-neutral-800 hover:text-neutral-500'
         }`}
       >
@@ -37,7 +38,7 @@ const Navbar = () => {
       </Link>
 
       <nav className="mt-10 md:mt-14">
-        <p className="py-[6px] text-[16px] text-black">{t('Work', '作品')}</p>
+        <p className="py-[3px] text-[16px] leading-tight text-black">{t('Work', '作品')}</p>
         <ul>
           {categories.map((c) => (
             <NavItem key={c.slug} href={`/${c.slug}`} active={path === `/${c.slug}`} indent>
@@ -45,21 +46,29 @@ const Navbar = () => {
             </NavItem>
           ))}
         </ul>
-        <ul className="mt-6">
+        <ul className="mt-5">
           <NavItem href="/about" active={path === '/about'}>{t('About', '关于我')}</NavItem>
           <NavItem href="/contact" active={path === '/contact'}>{t('Contact', '联系方式')}</NavItem>
         </ul>
       </nav>
 
-      <div className="mt-6 md:mt-auto pt-6 text-[14px]">
-        <button
-          type="button"
-          onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}
-          className="text-neutral-500 hover:text-black transition-colors"
-          aria-label={lang === 'zh' ? 'Switch to English' : '切换到中文'}
-        >
-          {lang === 'zh' ? 'English' : '中文'}
-        </button>
+      {/* Language switch: the current language is black, the other grey. */}
+      <div className="mt-6 md:mt-auto pt-6 flex items-center gap-2 text-[14px] leading-none" aria-label="Language">
+        <Globe size={15} strokeWidth={1.5} className="text-black" aria-hidden="true" />
+        {[['zh', '中文'], ['en', 'EN']].map(([code, label], i) => (
+          <React.Fragment key={code}>
+            {i > 0 && <span className="text-neutral-400">/</span>}
+            <button
+              type="button"
+              onClick={() => setLang(code)}
+              aria-pressed={lang === code}
+              lang={code}
+              className={lang === code ? 'text-black' : 'text-neutral-400 hover:text-black transition-colors'}
+            >
+              {label}
+            </button>
+          </React.Fragment>
+        ))}
       </div>
     </aside>
   );

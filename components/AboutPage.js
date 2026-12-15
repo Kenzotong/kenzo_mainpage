@@ -37,7 +37,7 @@ const SKILLS = ['Adobe Photoshop', 'Adobe Lightroom', 'Adobe Premiere', 'Final C
 export default function AboutPageContent() {
   const { lang, t } = useLanguage();
   return (
-    <div className="flex flex-col lg:flex-row gap-10 lg:gap-16 text-[15px] leading-relaxed text-neutral-800">
+    <div className="flex flex-col lg:flex-row gap-10 lg:gap-16 text-[15px] leading-normal text-neutral-800">
       <div className="lg:w-[280px] shrink-0">
         <img src="/images/Kenzo.jpg" alt="Kenzo Tong" className="w-full max-w-[280px] h-auto object-cover mb-6" />
         <p>{BIO[lang] || BIO.en}</p>
@@ -46,14 +46,14 @@ export default function AboutPageContent() {
       <div className="flex-1 max-w-[640px]">
         <section className="mb-10">
           <h2 className="text-[16px] font-semibold text-black mb-4">{t('Experience', '活动经验')}</h2>
-          <ul className="space-y-1.5">
+          <ul className="space-y-1">
             {EXPERIENCE.map(([en, zh]) => <li key={en}>{t(en, zh)}</li>)}
           </ul>
         </section>
 
         <section className="mb-10">
           <h2 className="text-[16px] font-semibold text-black mb-4">{t('Skills', '技能')}</h2>
-          <ul className="space-y-1.5">
+          <ul className="space-y-1">
             {SKILLS.map((s) => <li key={s}>{s}</li>)}
           </ul>
         </section>
