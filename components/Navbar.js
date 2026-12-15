@@ -1,192 +1,66 @@
-
-import React, { useState } from 'react';
-import { Menu, X, ChevronDown, ChevronUp} from 'lucide-react';
-import { workCategories } from '../data/mockData';
+// components/Navbar.js — the navigation column on the left of every page.
+// The photo categories come from Supabase (managed in /admin).
+import React from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
-import Image from 'next/image'; // Import Image component for optimized images
+import { useCategories } from '../lib/categories';
 
-const Navbar = ({ currentPage, setCategory }) => { // Removed setCurrentPage from props
-    const [isSidebarOpen, setSidebarOpen] = useState(false);
-    const [isDropdownOpen, setDropdownOpen] = useState(false);
-    const router = useRouter();
-    
-    const toggleDropdown = () => {
-        setDropdownOpen(prev => !prev);
-    };
+function NavItem({ href, active, en, zh, indent }) {
+  return (
+    <li>
+      <Link
+        href={href}
+        className={`font-jost inline-block py-[5px] text-[17px] leading-snug transition-colors ${
+          indent ? 'pl-3' : ''
+        } ${active ? 'text-black' : 'text-neutral-600 hover:text-black'}`}
+      >
+        <span className={active ? 'border-b border-black' : ''}>{en}</span>
+        {zh && <span className="ml-2 text-[13px] text-neutral-400">{zh}</span>}
+      </Link>
+    </li>
+  );
+}
 
-    const handleNav = (page, category = 'Exposition') => { 
-        setSidebarOpen(false);
-        setDropdownOpen(false);
+const Navbar = () => {
+  const router = useRouter();
+  const categories = useCategories();
+  // On a category added after the last deploy the page is the 404 fallback,
+  // so compare with the real address, not the route name.
+  const path = (router.asPath || '').split(/[?#]/)[0].replace(/\/$/, '') || '/';
 
-        if (page === 'Home') {
-            router.push('/');
-        } else if (page === 'About') {
-            router.push('/about');
-        } else if (page === 'Contact') {
-            router.push('/contact');
-        } else if (page === 'Work') {
-            // For work categories, navigate to the specific route
-            router.push(`/${category.toLowerCase()}`); 
-            setCategory(category); // Update category state in _app.js if needed by other components
-        }
-        // No need to call setCurrentPage here, _app.js handles it based on router.pathname
-    };
+  return (
+    <aside className="md:sticky md:top-0 md:h-screen md:w-[260px] lg:w-[280px] shrink-0 flex flex-col px-6 pt-8 pb-6 md:px-10 md:pt-12">
+      <Link href="/" aria-label="Kenzo Tong — home" className="block w-[150px] md:w-[170px]">
+        <img src="/images/Logo.png" alt="Kenzo Tong 童可舟" className="block w-full h-auto" />
+      </Link>
 
-    const NavLink = ({ page, children }) => (
-        <button 
-            onClick={() => handleNav(page)}
-            className={`font-jost text-[24px] font-normal px-3 py-2 rounded-md font-medium transition-colors ${currentPage === page ? 'text-indigo-500 dark:text-indigo-400' : 'text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300'}`}
-        >
-            {children}
-        </button>
-    );
+      <nav className="mt-10 md:mt-14">
+        <p className="font-jost text-[17px] text-black py-[5px]">
+          Work <span className="ml-1 text-[13px] text-neutral-400">作品</span>
+        </p>
+        <ul>
+          {categories.map((c) => (
+            <NavItem
+              key={c.slug}
+              href={`/${c.slug}`}
+              active={path === `/${c.slug}`}
+              en={c.name_en}
+              zh={c.name_zh}
+              indent
+            />
+          ))}
+        </ul>
+        <ul className="mt-6">
+          <NavItem href="/about" active={path === '/about'} en="About" zh="关于我" />
+          <NavItem href="/contact" active={path === '/contact'} en="Contact" zh="联系方式" />
+        </ul>
+      </nav>
 
-    const WorkDropdown = () => (
-        <div 
-            onMouseEnter={() => setDropdownOpen(true)} 
-            onMouseLeave={() => setDropdownOpen(false)}
-            className="relative"
-        >
-            <button className={`font-jost text-[24px] font-normal px-3 py-2 rounded-md font-medium flex items-center gap-1 transition-colors ${currentPage === 'Work' ? 'text-indigo-500 dark:text-indigo-400' : 'text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300'}`}>
-                <div>
-                    <p className="text-[24px] font-normal leading-tight">Work</p>
-                    <p className="text-[12px] font-normal leading-tight">作品</p>
-                </div> <ChevronDown size={16} />
-            </button>
-            {isDropdownOpen && (
-                <div className="absolute top-full left-0 w-40 bg-white dark:bg-slate-800 shadow-lg ring-1 ring-black ring-opacity-5 z-20">
-                    <div className="py-1">
-                        {workCategories.map(cat => (
-                            <button 
-                                key={cat.en} 
-                                onClick={() => handleNav('Work', cat.en)} 
-                                className="block w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-                            >
-                                {cat.en} {cat.zh}
-                            </button>
-                            ))}
-
-                    </div>
-                </div>
-            )}
-        </div>
-    );
-    
-    const MobileSidebar = () => (
-
-        
-        <div
-            className={`
-            fixed inset-0            /* top:0; right:0; bottom:0; left:0; */
-            w-screen h-screen        /* ensure 100vw × 100vh */
-            z-50
-            flex flex-col items-center justify-center
-            bg-white                /* full‐screen background */
-            transition-opacity duration-300 ease-in-out
-            ${isSidebarOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}
-            `}
-            style={{ /* optional override: */ }}
-        >
-
-        {/* Close Button */}
-        <button
-        onClick={() => setSidebarOpen(false)}
-        className="absolute top-6 right-6 text-slate-700 dark:text-slate-200 hover:text-indigo-500"
-        >
-        <X size={32} />
-        </button>
-
-        {/* Navigation Options */}
-        <button
-            onClick={() => handleNav('Home')}
-            className="font-jost text-slate-700 dark:text-slate-200 hover:text-indigo-500 my-2"
-        >
-            <span className="text-[36px]">Home </span>
-            <span className="text-[18px]">主页</span>   
-        </button>
-
-        {/* Work DropDown Section */}
-        <button
-            onClick={toggleDropdown}
-            className="font-jost text-slate-700 dark:text-slate-200 hover:text-indigo-500 my-2 flex items-center space-x-2"
-        >
-            <span className="text-[36px]">Work </span>
-            <span className="text-[18px]">作品一览</span>   
-            {isDropdownOpen ? <ChevronDown size={24} /> : <ChevronUp size={24} />}
-        </button>
-        
-        {/* Work Dropdown */}
-        {isDropdownOpen && (
-                    <div className="py-1">
-                        {workCategories.map(cat => (
-                            <button 
-                                key={cat.en} 
-                                onClick={() => handleNav('Work', cat.en)} 
-                                className="block w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-                            >
-                                {cat.en} {cat.zh}
-                            </button>
-                            ))}
-                    </div>
-        )}
-        <button
-            onClick={() => handleNav('About')}
-            className="font-jost text-slate-700 dark:text-slate-200 hover:text-indigo-500 my-2"
-        >
-            <span className="text-[36px]">About </span>
-            <span className="text-[18px]">关于我</span>   
-        </button>
-        <button
-            onClick={() => handleNav('Contact')}
-            className="font-jost text-slate-700 dark:text-slate-200 hover:text-indigo-500 my-2"
-        >
-            <span className="text-[36px]">Contact </span>
-            <span className="text-[18px]">联系方式</span>   
-        </button>
-    </div>
-    );
-
-    return (
-        <header className="sticky top-0 z-30 w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm shadow-sm">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[150px] flex items-center justify-between">
-                <div className="flex-shrink-0">
-                    <button onClick={() => handleNav('Home')} className="flex items-center">
-                        <Image 
-                            src="/images/Logo.png" // Path to your logo in the public folder
-                            alt="Kezhou Logo"
-                            width={260} // Adjust width as needed
-                            height={125} // Adjust height as needed, will maintain aspect ratio if only one is set
-                            priority={true} // Prioritize loading for LCP
-                        />
-                    </button>
-                </div>
-                <div className="hidden md:block">
-                    <nav className="flex items-baseline space-x-4">
-                        <NavLink page="Home">
-                            <p className="text-[24px] font-normal leading-tight">Home</p>
-                            <p className="text-[12px] font-normal leading-tight">主页</p>
-                        </NavLink>
-                        <WorkDropdown />
-                        <NavLink page="About">
-                            <p className="text-[24px] font-normal leading-tight">About</p>
-                            <p className="text-[12px] font-normal leading-tight">关于我</p>
-                        </NavLink>
-                        <NavLink page="Contact">
-                            <p className="text-[24px] font-normal leading-tight">Contact</p>
-                            <p className="text-[12px] font-normal leading-tight">联系方式</p>
-                        </NavLink>
-                    </nav>
-                </div>
-                <div className="md:hidden">
-                    <button onClick={() => setSidebarOpen(true)} className="inline-flex items-center justify-center p-2 rounded-md text-slate-500 hover:text-slate-700 dark:hover:text-white focus:outline-none">
-                        <Menu size={24} />
-                    </button>
-                </div>
-            </div>
-            <MobileSidebar />
-        </header>
-    );
+      <p className="font-jost mt-auto pt-10 text-[12px] text-neutral-400 hidden md:block">
+        &copy; {new Date().getFullYear()} Kenzo Tong
+      </p>
+    </aside>
+  );
 };
 
 export default Navbar;
-

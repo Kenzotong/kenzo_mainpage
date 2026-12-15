@@ -19,9 +19,9 @@ export default function ContactPageContent() {
   };
 
   return (
-    <div className="font-jost flex flex-col items-center md:block relative">
+    <div className="font-jost flex flex-col items-center xl:block relative">
       {/* --- Desktop layout wrapper --- */}
-      <div className="hidden md:flex justify-center items-center relative w-full h-[calc(100vh-150px-68px)]">
+      <div className="hidden xl:flex justify-center items-center relative w-full h-[calc(100vh-96px)]">
         {/* White card (form) */}
         <form
           onSubmit={handleSubmit}
@@ -89,7 +89,7 @@ export default function ContactPageContent() {
       </div>
 
       {/* --- Mobile layout wrapper --- */}
-      <div className="md:hidden w-full px-4 py-6 space-y-6">        
+      <div className="xl:hidden w-full px-0 py-6 space-y-6">        
         {/* White card (form) */}
         <form
           onSubmit={handleSubmit}

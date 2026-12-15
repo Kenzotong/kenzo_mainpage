@@ -9,7 +9,7 @@ export default function AboutPageContent() {
         flex-col              /* Mobile: stack columns */
         lg:flex-row           /* Desktop: side by side */
         h-auto                /* Mobile: auto height */
-        lg:h-[calc(100vh-150px-68px)] /* Desktop: full viewport minus navbar */
+        lg:h-[calc(100vh-48px)] /* Desktop: full viewport minus the top padding */
         overflow-visible      /* Mobile: allow page scroll */
         lg:overflow-hidden    /* Desktop: hide overflow (no page scroll) */
       "

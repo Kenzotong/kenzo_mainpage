@@ -28,7 +28,11 @@ export function explain(e) {
   if (/row-level security|violates row-level|permission denied|Unauthorized|403/i.test(msg)) {
     return '没有权限（这个账号还不是管理员，或者登录已过期，请重新登录）';
   }
+  if (/categories_pkey/i.test(msg)) return '这个网址名已经有了';
   if (/duplicate key/i.test(msg)) return '这个文件已经存在';
+  if (/photos_category_fkey/i.test(msg)) return '这个分类下还有照片，先把照片删掉或移到别的分类';
+  if (/categories_slug_check/i.test(msg)) return '网址名不能用（只能用小写英文字母、数字和 -，也不能和网站自己的地址重名）';
+  if (/relation .*categories.* does not exist|Could not find the table/i.test(msg)) return '数据库里还没有分类表，请先在 Supabase 运行 supabase/categories.sql';
   if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return '网络连接失败，请再试一次';
   if (/exceeded the maximum allowed size|Payload too large/i.test(msg)) return '文件太大（最大 50MB）';
   return msg;

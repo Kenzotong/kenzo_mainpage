@@ -1,9 +1,33 @@
 // pages/admin.js — website admin (photos). Only accounts listed in
 // admin_users (supabase/photos.sql) can change anything.
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
 import { supabase } from '../lib/supabase';
 import PhotosPanel from '../components/admin/PhotosPanel';
+import CategoriesPanel from '../components/admin/CategoriesPanel';
+import { DEFAULT_CATEGORIES, getCategories } from '../lib/categories';
+
+// The category list and how many photos each has. If the categories table
+// does not exist yet (categories.sql not run), falls back to the defaults.
+function useCategoryData() {
+  const [data, setData] = useState({ categories: null, counts: {}, missingTable: false });
+  const reload = useCallback(async () => {
+    let categories;
+    let missingTable = false;
+    try {
+      categories = await getCategories();
+    } catch (e) {
+      console.warn(e);
+      categories = DEFAULT_CATEGORIES;
+      missingTable = true;
+    }
+    const { data: rows } = await supabase.from('photos').select('category');
+    const counts = {};
+    for (const r of rows || []) counts[r.category] = (counts[r.category] || 0) + 1;
+    setData({ categories, counts, missingTable });
+  }, []);
+  return { ...data, reload };
+}
 
 function Login() {
   const [email, setEmail] = useState('');
@@ -40,6 +64,8 @@ function Login() {
 export default function AdminPage() {
   const [session, setSession] = useState(undefined); // undefined = still checking
   const [isAdmin, setIsAdmin] = useState(null);
+  const [tab, setTab] = useState('photos');
+  const cats = useCategoryData();
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -48,6 +74,11 @@ export default function AdminPage() {
   }, []);
 
   const userId = session?.user?.id;
+  const reloadCategories = cats.reload;
+  useEffect(() => {
+    if (userId) reloadCategories();
+  }, [userId, reloadCategories]);
+
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
@@ -73,7 +104,11 @@ export default function AdminPage() {
       {session && (
         <>
           <header className="admin-header">
-            <strong>网站管理 · 照片</strong>
+            <span className="row">
+              <strong>网站管理</strong>
+              <button className={tab === 'photos' ? 'tab active' : 'tab'} onClick={() => setTab('photos')}>照片</button>
+              <button className={tab === 'categories' ? 'tab active' : 'tab'} onClick={() => setTab('categories')}>分类</button>
+            </span>
             <span className="admin-user">
               <span className="hint">{session.user.email}</span>
               <a href="/" target="_blank" rel="noreferrer">查看网站 ↗</a>
@@ -85,8 +120,19 @@ export default function AdminPage() {
               这个账号还没有管理员权限，修改会被拒绝。请在 Supabase 的 SQL Editor 里运行 supabase/photos.sql（最后一段换成这个邮箱）。
             </p>
           )}
+          {cats.missingTable && (
+            <p className="admin-error admin-banner">
+              数据库里还没有分类表：请在 Supabase 的 SQL Editor 里运行 supabase/categories.sql。运行之前只能用展会和体育两个分类。
+            </p>
+          )}
           <main className="admin-main">
-            <PhotosPanel />
+            {!cats.categories && <p>加载中…</p>}
+            {cats.categories && tab === 'photos' && (
+              <PhotosPanel categories={cats.categories} onChange={cats.reload} />
+            )}
+            {cats.categories && tab === 'categories' && (
+              <CategoriesPanel categories={cats.categories} photoCounts={cats.counts} onChange={cats.reload} />
+            )}
           </main>
         </>
       )}
