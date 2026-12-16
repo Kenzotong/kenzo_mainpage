@@ -13,7 +13,7 @@ import { getPhotos } from '../lib/photos';
 import { buildCategories, personJsonLd, SITE_URL } from '../lib/seo';
 
 export function categoryDescription(c) {
-  return `${c.name_en} photography by Kenzo Tong (童柯舟), photographer based in Germany. ${c.name_zh || c.name_en}摄影作品。`;
+  return `${c.name_en} photography by Kenzo Tong (Kezhou Tong, 童柯舟), photographer based in Germany. ${c.name_zh || c.name_en}摄影作品。`;
 }
 
 export function categoryJsonLd(c, photos, path) {

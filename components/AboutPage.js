@@ -41,7 +41,7 @@ function Portrait({ about }) {
       srcSet={failed ? undefined : img.srcSet}
       sizes="380px"
       onError={() => img.fallback && !failed && setFailed(true)}
-      alt="Kenzo Tong (童柯舟), photographer"
+      alt="Kenzo Tong (Kezhou Tong, 童柯舟), photographer"
       className="photo-reveal block w-full max-w-[380px] h-auto"
     />
   );
