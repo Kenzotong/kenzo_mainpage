@@ -41,7 +41,7 @@ function Portrait({ about }) {
       srcSet={failed ? undefined : img.srcSet}
       sizes="380px"
       onError={() => img.fallback && !failed && setFailed(true)}
-      alt="Kenzo Tong"
+      alt="Kenzo Tong (童柯舟), photographer"
       className="photo-reveal block w-full max-w-[380px] h-auto"
     />
   );
@@ -51,13 +51,15 @@ function Heading({ children }) {
   return <h2 className="text-[13px] font-medium tracking-[0.06em] uppercase text-black mb-3">{children}</h2>;
 }
 
-export default function AboutPageContent() {
-  const { about, status } = useAbout();
+export default function AboutPageContent({ initial }) {
+  const { about, status } = useAbout(initial);
   const { t } = useLanguage();
   if (status === 'loading') return null;
   const tr = (p) => t(p?.en || '', p?.zh);
 
   return (
+    <>
+    <h1 className="sr-only">{t('About Kenzo Tong — photographer in Germany', '关于童柯舟 — 旅居德国的摄影师')}</h1>
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 text-[15px] leading-normal text-neutral-800">
       {/* Right half on large screens; first on phones. */}
       <div className="lg:order-2">
@@ -86,5 +88,6 @@ export default function AboutPageContent() {
         </a>
       </div>
     </div>
+    </>
   );
 }

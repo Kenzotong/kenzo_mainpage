@@ -31,6 +31,13 @@ On upload the browser stores the original untouched and makes two WebP copies, w
 
 If making the copies fails, the pages fall back to the original, and the nightly **Resize photos** job (`.github/workflows/resize-images.yml`) makes the missing copies. That job needs the repository secret `SUPABASE_SERVICE_ROLE_KEY`; without it, it does nothing.
 
+## Search engines (SEO)
+
+- Every public page has its title, description, canonical address, link-preview tags (Open Graph / Twitter) and structured data (schema.org `Person`, `WebSite`, `CollectionPage` with the photos, `ProfilePage`): `components/Seo.js`, `lib/seo.js`.
+- The pages read the categories, photos and About text from Supabase **at build time** and write them into the HTML, so search engines see the content without running JavaScript; the browser then loads the current data as before. Changes made in /admin reach the HTML with the next deploy (run **Deploy to GitHub Pages** by hand to refresh it).
+- `public/robots.txt` keeps `/admin` and `/quote` out; `scripts/sitemap.js` (runs after `npm run build`) writes `sitemap.xml` with every exported page.
+- After the first deploy: add the site in [Google Search Console](https://search.google.com/search-console) (and Bing Webmaster Tools) and submit `https://www.tongkezhou.com/sitemap.xml`.
+
 ## Local development
 
 ```bash

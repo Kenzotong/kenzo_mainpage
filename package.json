@@ -7,6 +7,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/prepare-static.js",
     "build": "next build",
+    "postbuild": "node scripts/sitemap.js",
     "lint": "next lint"
   },
   "dependencies": {
