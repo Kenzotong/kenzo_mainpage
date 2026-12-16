@@ -5,7 +5,7 @@ import Head from 'next/head';
 import { SITE_NAME, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, absoluteUrl } from '../lib/seo';
 
 export default function Seo({ title, description = DEFAULT_DESCRIPTION, path, image = DEFAULT_IMAGE, noindex, jsonLd }) {
-  const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · Photography | 童可舟 · 摄影`;
+  const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · Photography | 童柯舟 · 摄影`;
   const url = path != null ? absoluteUrl(path) : null;
   const img = absoluteUrl(image);
   return (

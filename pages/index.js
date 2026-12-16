@@ -17,7 +17,7 @@ export default function HomePage({ categories: initial, photos: initialPhotos })
   return (
     <>
       <Seo path="/" description={DEFAULT_DESCRIPTION} image={initialPhotos?.[0]?.large} jsonLd={[websiteJsonLd(), personJsonLd()]} />
-      <h1 className="sr-only">{t('Kenzo Tong — photographer in Germany', '童可舟 — 旅居德国的摄影师')}</h1>
+      <h1 className="sr-only">{t('Kenzo Tong — photographer in Germany', '童柯舟 — 旅居德国的摄影师')}</h1>
       {/* Wait for the real list so the home page does not show one
           category and then switch to another. */}
       {settled && first && (

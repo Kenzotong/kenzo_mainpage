@@ -35,7 +35,7 @@ const Navbar = ({ initialCategories }) => {
     <aside className="md:sticky md:top-0 md:h-screen md:w-[260px] lg:w-[300px] shrink-0 flex flex-col px-6 pt-8 pb-4 md:pl-12 md:pr-8 md:pt-12 md:pb-10">
       {/* The logo file is cropped to its letters, so its left edge is the K/T. */}
       <Link href="/" aria-label="Kenzo Tong — home" className="block w-[140px] md:w-[160px]">
-        <img src="/images/logo-trimmed.png" alt="Kenzo Tong 童可舟" className="block w-full h-auto" />
+        <img src="/images/logo-trimmed.png" alt="Kenzo Tong 童柯舟" className="block w-full h-auto" />
       </Link>
 
       <nav className="mt-10 md:mt-14">

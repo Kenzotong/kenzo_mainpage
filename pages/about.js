@@ -19,7 +19,7 @@ export default function AboutPage({ about }) {
     <>
       <Seo
         title="About"
-        description={`${bio} — Kenzo Tong (童可舟)`}
+        description={`${bio} — Kenzo Tong (童柯舟)`}
         path="/about"
         image={portrait}
         jsonLd={[

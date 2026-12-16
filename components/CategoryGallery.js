@@ -14,11 +14,11 @@ export default function CategoryGallery({ slug, category, initialPhotos, heading
     <>
       {/* The page heading, for search engines and screen readers; the
           navigation already shows the category visually. */}
-      {name && heading && <h1 className="sr-only">{t(`${name} — photography by Kenzo Tong`, `${name}摄影作品 — 童可舟`)}</h1>}
+      {name && heading && <h1 className="sr-only">{t(`${name} — photography by Kenzo Tong`, `${name}摄影作品 — 童柯舟`)}</h1>}
       <PhotoGallery
         photos={photos}
         status={status}
-        alt={name ? t(`${name} photography by Kenzo Tong`, `${name}摄影 · 童可舟`) : 'Photo by Kenzo Tong'}
+        alt={name ? t(`${name} photography by Kenzo Tong`, `${name}摄影 · 童柯舟`) : 'Photo by Kenzo Tong'}
       />
     </>
   );
