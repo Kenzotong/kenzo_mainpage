@@ -1,7 +1,8 @@
 // components/Navbar.js — the site navigation.
 // Desktop (md and up): a column on the left of every page.
 // Phone: a bar across the top with the logo on the left and a menu button
-// (three lines) on the right; the button opens the same links full screen.
+// (three lines) on the right; the button slides the same links in from the
+// right as a side panel, and dims the page behind it.
 // The photo categories come from Supabase (managed in /admin).
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -74,9 +75,9 @@ const Navbar = ({ initialCategories }) => {
   return (
     <aside className="sticky top-0 z-40 bg-white md:h-screen md:w-[260px] lg:w-[300px] shrink-0 flex flex-col md:pl-12 md:pr-8 md:pt-12 md:pb-10">
       {/* Phone: the top bar. Desktop: just the logo. */}
-      <div className="flex h-16 items-center justify-between px-6 md:block md:h-auto md:px-0">
+      <div className="flex h-20 items-center justify-between px-6 md:block md:h-auto md:px-0">
         {/* The logo file is cropped to its letters, so its left edge is the K/T. */}
-        <Link href="/" onClick={close} aria-label="Kenzo Tong — home" className="block w-[84px] md:w-[160px]">
+        <Link href="/" onClick={close} aria-label="Kenzo Tong — home" className="block w-[104px] md:w-[160px]">
           <img src="/images/logo-trimmed.png" alt="Kenzo Tong 童柯舟" className="block w-full h-auto" />
         </Link>
         <button
@@ -91,13 +92,23 @@ const Navbar = ({ initialCategories }) => {
         </button>
       </div>
 
-      {/* Phone: a full-screen panel under the top bar, faded in and out.
+      {/* Phone: the page under the top bar is dimmed while the menu is open;
+          tapping it closes the menu. */}
+      <div
+        onClick={close}
+        aria-hidden="true"
+        className={`md:hidden fixed inset-x-0 top-20 bottom-0 bg-black/30 transition-[opacity,visibility] duration-300 ${
+          open ? 'visible opacity-100' : 'invisible opacity-0'
+        }`}
+      />
+
+      {/* Phone: a panel that slides in from the right, under the top bar.
           Desktop: the rest of the column, always shown. */}
       <div
         id="site-menu"
-        className={`fixed inset-x-0 top-16 bottom-0 flex flex-col overflow-y-auto bg-white px-6 pt-6 pb-10 transition-[opacity,visibility] duration-300 ${
-          open ? 'visible opacity-100' : 'invisible opacity-0'
-        } md:static md:visible md:flex-1 md:overflow-visible md:p-0 md:opacity-100 md:transition-none`}
+        className={`fixed top-20 right-0 bottom-0 w-[75vw] max-w-[320px] flex flex-col overflow-y-auto bg-white px-8 pt-6 pb-10 border-t border-neutral-200 transition-[transform,visibility] duration-300 ease-in-out ${
+          open ? 'visible translate-x-0' : 'invisible translate-x-full'
+        } md:static md:visible md:w-auto md:max-w-none md:flex-1 md:translate-x-0 md:overflow-visible md:p-0 md:border-0 md:transition-none`}
       >
         <nav className="md:mt-14">
           <p className="py-[6px] md:py-[3px] text-[18px] md:text-[16px] leading-tight text-black">{t('Work', '作品')}</p>
