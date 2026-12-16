@@ -1,7 +1,8 @@
 // components/PhotoGallery.js — masonry grid: photos keep their own shape and
 // fill the columns left to right, each going into the shortest column.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../lib/language';
+import { useReveal } from '../lib/reveal';
 
 // How many columns, by browser window width (CSS pixels). The first row
 // whose maxWidth is larger than the window wins.
@@ -47,55 +48,23 @@ function splitIntoColumns(photos, count) {
   return columns;
 }
 
-// Each photo fades in and drifts up a few pixels once it has loaded and
-// scrolled into view. The space is reserved from width/height, so nothing
-// jumps. Photos in the same row start a beat apart (see `delay`).
-const REVEAL_MS = 1100;
-const REVEAL_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)'; // fast start, long soft landing
-
 // Uses the resized copies; if they are not made yet (a brand-new upload),
 // falls back to the original file so the page never shows a broken image.
+// Photos in the same row start their entrance a beat apart (`delay`).
 function Photo({ photo, sizes, delay }) {
   const [useOriginal, setUseOriginal] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const [inView, setInView] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const img = ref.current;
-    if (img && img.complete && img.naturalWidth) setLoaded(true);
-    if (!img || typeof IntersectionObserver === 'undefined') return setInView(true);
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px' }
-    );
-    io.observe(img);
-    return () => io.disconnect();
-  }, []);
-
-  const shown = loaded && inView;
+  const reveal = useReveal(delay);
   return (
     <img
-      ref={ref}
+      {...reveal}
       src={useOriginal ? photo.original : photo.thumb}
       srcSet={useOriginal ? undefined : `${photo.thumb} 800w, ${photo.large} 2400w`}
       sizes={useOriginal ? undefined : sizes}
       alt={photo.title || ''}
       width={photo.width || undefined}
       height={photo.height || undefined}
-      onLoad={() => setLoaded(true)}
       onError={() => !useOriginal && setUseOriginal(true)}
       className="photo-reveal block w-full h-auto"
-      style={{
-        opacity: shown ? 1 : 0,
-        transform: shown ? 'none' : 'translateY(24px)',
-        transition: `opacity ${REVEAL_MS}ms ${REVEAL_EASE} ${delay}ms, transform ${REVEAL_MS}ms ${REVEAL_EASE} ${delay}ms`,
-      }}
       loading="lazy"
       decoding="async"
     />
