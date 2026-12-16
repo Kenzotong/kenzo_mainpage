@@ -1,9 +1,9 @@
-// pages/index.js — photos managed in /admin, stored in Supabase
+// pages/index.js — the home page shows the Exposition photos.
 import React from 'react';
-import PhotoGallery from '../components/PhotoGallery';
-import { usePhotos } from '../lib/photos';
+import CategoryGallery from '../components/CategoryGallery';
+
+const HOME_CATEGORY = 'exposition';
 
 export default function HomePage() {
-  const { photos, status } = usePhotos('home');
-  return <PhotoGallery photos={photos} status={status} />;
+  return <CategoryGallery slug={HOME_CATEGORY} />;
 }

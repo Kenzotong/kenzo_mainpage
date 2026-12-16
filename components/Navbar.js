@@ -12,11 +12,12 @@ function NavItem({ href, active, children, indent }) {
     <li>
       <Link
         href={href}
-        className={`inline-block py-[3px] text-[16px] leading-tight transition-colors ${indent ? 'pl-[14px]' : ''} ${
-          active ? 'text-black' : 'text-neutral-800 hover:text-neutral-500'
+        aria-current={active ? 'page' : undefined}
+        className={`inline-block py-[3px] text-[16px] leading-tight ${indent ? 'pl-[14px]' : ''} ${
+          active ? 'text-black' : 'text-neutral-800'
         }`}
       >
-        <span className={active ? 'border-b border-black' : ''}>{children}</span>
+        <span className={`nav-underline${active ? ' is-active' : ''}`}>{children}</span>
       </Link>
     </li>
   );

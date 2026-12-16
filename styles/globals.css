@@ -14,3 +14,42 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Slightly tighter letter spacing across the site. */
+body {
+  letter-spacing: -0.01em;
+}
+
+/* No rubber-band bounce when scrolling past the top or bottom of the page. */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+/* Navigation links: an underline that slides in from the left on hover and
+   slides back out to the right. The current page keeps it. */
+.nav-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  background-size: 0% 1px;
+  padding-bottom: 1px;
+  transition: background-size 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+a:hover > .nav-underline,
+a:focus-visible > .nav-underline,
+.nav-underline.is-active {
+  background-position: 0% 100%;
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-reveal {
+    transform: none !important;
+    transition-duration: 0.2s !important;
+    transition-delay: 0s !important;
+  }
+  .nav-underline {
+    transition: none;
+  }
+}

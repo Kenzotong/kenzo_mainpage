@@ -45,7 +45,7 @@ function Portrait({ about }) {
 }
 
 function Heading({ children }) {
-  return <h2 className="text-[13px] font-medium tracking-[0.08em] uppercase text-black mb-3">{children}</h2>;
+  return <h2 className="text-[13px] font-medium tracking-[0.06em] uppercase text-black mb-3">{children}</h2>;
 }
 
 export default function AboutPageContent() {
