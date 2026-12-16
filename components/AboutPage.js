@@ -5,6 +5,7 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../lib/language';
 import { useAbout, parseLinks, portraitImage, resumeUrl } from '../lib/about';
+import { useReveal } from '../lib/reveal';
 
 const linkClass = 'text-black underline underline-offset-2 hover:text-neutral-500';
 
@@ -32,20 +33,22 @@ function RichText({ text }) {
 function Portrait({ about }) {
   const img = portraitImage(about);
   const [failed, setFailed] = useState(false);
+  const reveal = useReveal();
   return (
     <img
+      {...reveal}
       src={failed ? img.fallback : img.src}
       srcSet={failed ? undefined : img.srcSet}
       sizes="380px"
       onError={() => img.fallback && !failed && setFailed(true)}
       alt="Kenzo Tong"
-      className="block w-full max-w-[380px] h-auto bg-neutral-100"
+      className="photo-reveal block w-full max-w-[380px] h-auto"
     />
   );
 }
 
 function Heading({ children }) {
-  return <h2 className="text-[13px] font-medium tracking-[0.08em] uppercase text-black mb-3">{children}</h2>;
+  return <h2 className="text-[13px] font-medium tracking-[0.06em] uppercase text-black mb-3">{children}</h2>;
 }
 
 export default function AboutPageContent() {
