@@ -51,7 +51,7 @@ function splitIntoColumns(photos, count) {
 // Uses the resized copies; if they are not made yet (a brand-new upload),
 // falls back to the original file so the page never shows a broken image.
 // Photos in the same row start their entrance a beat apart (`delay`).
-function Photo({ photo, sizes, delay }) {
+function Photo({ photo, sizes, delay, alt }) {
   const [useOriginal, setUseOriginal] = useState(false);
   const reveal = useReveal(delay);
   return (
@@ -60,7 +60,7 @@ function Photo({ photo, sizes, delay }) {
       src={useOriginal ? photo.original : photo.thumb}
       srcSet={useOriginal ? undefined : `${photo.thumb} 800w, ${photo.large} 2400w`}
       sizes={useOriginal ? undefined : sizes}
-      alt={photo.title || ''}
+      alt={photo.title || alt || ''}
       width={photo.width || undefined}
       height={photo.height || undefined}
       onError={() => !useOriginal && setUseOriginal(true)}
@@ -75,7 +75,8 @@ const Message = ({ children }) => (
   <p className="text-[15px] text-neutral-500 py-10">{children}</p>
 );
 
-const PhotoGallery = ({ photos, status = 'ready' }) => {
+// alt: text for photos without their own caption.
+const PhotoGallery = ({ photos, status = 'ready', alt }) => {
   const count = useColumnCount();
   const { t } = useLanguage();
 
@@ -90,7 +91,7 @@ const PhotoGallery = ({ photos, status = 'ready' }) => {
       {splitIntoColumns(photos, count).map((column, i) => (
         <div key={i} className="flex flex-1 min-w-0 flex-col" style={{ gap: GAP }}>
           {column.map((photo) => (
-            <Photo key={photo.id} photo={photo} sizes={sizes} delay={i * 90} />
+            <Photo key={photo.id} photo={photo} sizes={sizes} delay={i * 90} alt={alt} />
           ))}
         </div>
       ))}

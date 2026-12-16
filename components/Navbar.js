@@ -23,9 +23,9 @@ function NavItem({ href, active, children, indent }) {
   );
 }
 
-const Navbar = () => {
+const Navbar = ({ initialCategories }) => {
   const router = useRouter();
-  const categories = useCategories();
+  const categories = useCategories(initialCategories);
   const { lang, setLang, t } = useLanguage();
   // On a category added after the last deploy the page is the 404 fallback,
   // so compare with the real address, not the route name.
