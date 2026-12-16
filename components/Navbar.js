@@ -2,7 +2,8 @@
 // Desktop (md and up): a column on the left of every page.
 // Phone: a bar across the top with the logo on the left and a menu button
 // (three lines) on the right; the button slides the same links in from the
-// right as a side panel, and dims the page behind it.
+// right as a narrow panel over the whole screen (top bar included), and
+// dims the page behind it. The motion lives in styles/globals.css.
 // The photo categories come from Supabase (managed in /admin).
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -11,9 +12,9 @@ import { useRouter } from 'next/router';
 import { useCategories } from '../lib/categories';
 import { useLanguage } from '../lib/language';
 
-function NavItem({ href, active, children, indent, onNavigate }) {
+function NavItem({ href, active, children, indent, onNavigate, order }) {
   return (
-    <li>
+    <li className="menu-item" style={{ '--i': order }}>
       <Link
         href={href}
         onClick={onNavigate}
@@ -85,47 +86,58 @@ const Navbar = ({ initialCategories }) => {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="site-menu"
-          aria-label={open ? t('Close menu', '关闭菜单') : t('Open menu', '打开菜单')}
+          aria-label={t('Open menu', '打开菜单')}
           className="md:hidden -mr-3 p-3"
         >
-          <MenuIcon open={open} />
+          <MenuIcon open={false} />
         </button>
       </div>
 
-      {/* Phone: the page under the top bar is dimmed while the menu is open;
-          tapping it closes the menu. */}
+      {/* Phone: the whole page is dimmed while the menu is open; tapping it
+          closes the menu. */}
       <div
         onClick={close}
         aria-hidden="true"
-        className={`md:hidden fixed inset-x-0 top-20 bottom-0 bg-black/30 transition-[opacity,visibility] duration-300 ${
-          open ? 'visible opacity-100' : 'invisible opacity-0'
-        }`}
+        className={`menu-backdrop md:hidden fixed inset-0 bg-black/40${open ? ' is-open' : ''}`}
       />
 
-      {/* Phone: a panel that slides in from the right, under the top bar.
+      {/* Phone: a narrow panel that slides in from the right, full height.
           Desktop: the rest of the column, always shown. */}
       <div
         id="site-menu"
-        className={`fixed top-20 right-0 bottom-0 w-[75vw] max-w-[320px] flex flex-col overflow-y-auto bg-white px-8 pt-6 pb-10 border-t border-neutral-200 transition-[transform,visibility] duration-300 ease-in-out ${
-          open ? 'visible translate-x-0' : 'invisible translate-x-full'
-        } md:static md:visible md:w-auto md:max-w-none md:flex-1 md:translate-x-0 md:overflow-visible md:p-0 md:border-0 md:transition-none`}
+        className={`menu-panel${open ? ' is-open' : ''} fixed top-0 right-0 bottom-0 w-[62vw] max-w-[260px] flex flex-col overflow-y-auto bg-white px-7 pb-10 md:static md:w-auto md:max-w-none md:flex-1 md:overflow-visible md:p-0`}
       >
+        {/* Phone: the close button, where the menu button was. */}
+        <div className="md:hidden flex h-20 shrink-0 items-center justify-end">
+          <button type="button" onClick={close} aria-label={t('Close menu', '关闭菜单')} className="-mr-4 p-3">
+            <MenuIcon open />
+          </button>
+        </div>
+
         <nav className="md:mt-14">
-          <p className="py-[6px] md:py-[3px] text-[18px] md:text-[16px] leading-tight text-black">{t('Work', '作品')}</p>
+          <p className="menu-item py-[6px] md:py-[3px] text-[18px] md:text-[16px] leading-tight text-black" style={{ '--i': 0 }}>
+            {t('Work', '作品')}
+          </p>
           <ul>
-            {categories.map((c) => (
-              <NavItem key={c.slug} href={`/${c.slug}`} active={path === `/${c.slug}`} indent onNavigate={close}>
+            {categories.map((c, i) => (
+              <NavItem key={c.slug} href={`/${c.slug}`} active={path === `/${c.slug}`} indent onNavigate={close} order={i + 1}>
                 {t(c.name_en, c.name_zh)}
               </NavItem>
             ))}
           </ul>
           <ul className="mt-5">
-            <NavItem href="/about" active={path === '/about'} onNavigate={close}>{t('About', '关于我')}</NavItem>
+            <NavItem href="/about" active={path === '/about'} onNavigate={close} order={categories.length + 1}>
+              {t('About', '关于我')}
+            </NavItem>
           </ul>
         </nav>
 
         {/* Language switch: the current language is black, the other grey. */}
-        <div className="mt-auto pt-6 flex items-center gap-2 text-[14px] leading-none" aria-label="Language">
+        <div
+          className="menu-item mt-auto pt-6 flex items-center gap-2 text-[14px] leading-none"
+          style={{ '--i': categories.length + 2 }}
+          aria-label="Language"
+        >
           <Globe size={15} strokeWidth={1.5} className="text-black" aria-hidden="true" />
           {[['zh', '中文'], ['en', 'EN']].map(([code, label], i) => (
             <React.Fragment key={code}>

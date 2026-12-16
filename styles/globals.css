@@ -43,6 +43,46 @@ a:focus-visible > .nav-underline,
   background-size: 100% 1px;
 }
 
+/* Phone menu (components/Navbar.js): the panel slides in from the right
+   with a soft deceleration, the page behind fades to grey, and the links
+   follow the panel in one after another. Closing is quicker and all at once.
+   From the md breakpoint (768px) the panel is the desktop column: no motion. */
+@media (max-width: 767px) {
+  .menu-backdrop {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+  }
+  .menu-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.45s ease, visibility 0s;
+  }
+  .menu-panel {
+    transform: translateX(100%);
+    visibility: hidden;
+    box-shadow: none;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 1, 1), box-shadow 0.35s ease, visibility 0s linear 0.35s;
+  }
+  .menu-panel.is-open {
+    transform: translateX(0);
+    visibility: visible;
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.12);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease, visibility 0s;
+  }
+  .menu-panel .menu-item {
+    opacity: 0;
+    transform: translateX(24px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .menu-panel.is-open .menu-item {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(0.12s + var(--i, 0) * 0.05s);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .photo-reveal {
     transform: none !important;
@@ -51,5 +91,12 @@ a:focus-visible > .nav-underline,
   }
   .nav-underline {
     transition: none;
+  }
+  .menu-panel,
+  .menu-panel.is-open,
+  .menu-panel .menu-item,
+  .menu-panel.is-open .menu-item {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
   }
 }
