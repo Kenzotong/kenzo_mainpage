@@ -10,7 +10,7 @@ import CategoryGallery from '../components/CategoryGallery';
 import Seo from '../components/Seo';
 import { DEFAULT_CATEGORIES } from '../lib/categories';
 import { getPhotos } from '../lib/photos';
-import { buildCategories, personJsonLd, SITE_URL } from '../lib/seo';
+import { buildCategories, personJsonLd, SITE_URL, LICENSE_URL, ACQUIRE_LICENSE_URL } from '../lib/seo';
 
 export function categoryDescription(c) {
   return `${c.name_en} photography by Kenzo Tong (Kezhou Tong, 童柯舟), photographer based in Germany. ${c.name_zh || c.name_en}摄影作品。`;
@@ -36,6 +36,8 @@ export function categoryJsonLd(c, photos, path) {
         creator: { '@id': `${SITE_URL}/#person` },
         creditText: 'Kenzo Tong',
         copyrightNotice: '© Kenzo Tong',
+        license: LICENSE_URL,
+        acquireLicensePage: ACQUIRE_LICENSE_URL,
       })),
     },
   ];
